@@ -1,32 +1,1159 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <base target="_top">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบติดตามงานวิจัย/โครงงานนักเรียน</title>
-    <link rel="icon" type="image/x-icon" href="https://lh3.googleusercontent.com/a/ACg8ocK1xWN9bh64_LLkibImprtDrgI9J_UblVYxYHj-UTWkW2iD8bk=s288-c-no">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-        iframe {
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            display: block;
-        }
-    </style>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตามงานวิจัยนักเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<script>try{var t=null;try{t=localStorage.getItem("rt-theme")}catch(e){}if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F1F4F9;--surface:#FFFFFF;--surface2:#F6F8FC;--ink:#0F1B33;--mute:#5A6683;--line:#E1E6EF;
+--brand:#2347D9;--brand-ink:#FFFFFF;--brand-soft:#E8EDFF;--red:#C42A41;--red-soft:#FDEBEE;--red-ink:#FFFFFF;
+--amber:#935700;--amber-soft:#FFF1D4;--green:#12755A;--green-soft:#E0F4EB;--shadow:0 12px 32px rgba(15,27,51,.14)}
+:root[data-theme="dark"]{--bg:#0A101E;--surface:#121A2C;--surface2:#18223A;--ink:#E8EDF8;--mute:#9AA7C2;--line:#243049;
+--brand:#8CA0FF;--brand-ink:#0A1030;--brand-soft:#1B2650;--red:#FF8A9B;--red-soft:#3A1C26;--red-ink:#2A0B12;
+--amber:#F6BE5A;--amber-soft:#3A2D12;--green:#58D6A7;--green-soft:#11332B;--shadow:0 12px 32px rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
+h1,h2,h3{font-family:'Prompt','IBM Plex Sans Thai',system-ui,sans-serif;font-weight:600;margin:0;line-height:1.3}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.err{color:var(--red);min-height:22px;font-size:14px;margin-top:8px}
+.name{font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;min-height:40px;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--brand)}
+button.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+button.pri:hover{filter:brightness(1.08)}
+button.sm{padding:4px 12px;min-height:32px;font-size:13px;border-radius:8px}
+button.link{border:0;background:none;color:var(--mute);padding:4px 6px;min-height:0;text-decoration:underline}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%}
+textarea{width:100%;min-height:76px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+label input,label select{width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.iconbtn{position:relative;width:40px;padding:0;display:grid;place-items:center;border-radius:12px}
+.badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand);color:var(--brand-ink);font:600 11px/19px 'Prompt',sans-serif;text-align:center}
+.iconbtn.urgent .badge{background:var(--red);color:var(--red-ink)}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag,.pill{display:inline-block;font-size:12px;line-height:1.7;padding:1px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.pill.red,.tag.late{background:var(--red-soft);border-color:transparent;color:var(--red);font-weight:600}
+.pill.amber{background:var(--amber-soft);border-color:transparent;color:var(--amber);font-weight:600}
+.pill.green{background:var(--green-soft);border-color:transparent;color:var(--green);font-weight:600}
+.pill.blue,.tag.brand{background:var(--brand-soft);border-color:transparent;color:var(--brand);font-weight:600}
+.sev-red{--c:var(--red);--cs:var(--red-soft)}
+.sev-amber{--c:var(--amber);--cs:var(--amber-soft)}
+.sev-blue{--c:var(--brand);--cs:var(--brand-soft)}
+#login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.lbrand{background:var(--brand);color:var(--brand-ink);padding:44px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:36px}
+.lbrand h1{font-size:30px;max-width:15em}
+.lbrand p{margin-top:12px;opacity:.85;max-width:26em}
+.lbrand .logo{background:var(--brand-ink);color:var(--brand)}
+.stages{list-style:none;margin:0;padding:0}
+.stages li{position:relative;display:flex;gap:14px;align-items:center;min-height:46px}
+.stages li b{width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:600 13px 'Prompt',sans-serif;flex:none}
+.stages li:not(:last-child)::after{content:"";position:absolute;left:14px;top:38px;height:16px;width:2px;background:currentColor;opacity:.4}
+.stages li:last-child b{background:var(--brand-ink);color:var(--brand);border-color:var(--brand-ink)}
+.lform-w{display:grid;place-items:center;padding:32px}
+.lform{width:min(380px,100%)}
+.lform h2{font-size:24px;margin-bottom:4px}
+.theme-fixed{position:fixed;top:14px;right:14px;z-index:30}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px 'Prompt',sans-serif;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.usermenu{position:relative}
+.userbtn{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border-radius:99px;min-height:40px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font:600 14px 'Prompt',sans-serif}
+.uinfo{display:grid;text-align:left;line-height:1.25;max-width:170px}
+.uinfo b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uinfo span{font-size:12px;color:var(--mute)}
+.menu{position:absolute;right:0;top:48px;min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);z-index:30;display:grid;gap:2px}
+.menu button{width:100%;text-align:left;border:0;background:none;border-radius:8px}
+.menu button:hover{background:var(--surface2)}
+.wrap{max-width:1120px;margin:auto;padding:24px 20px 80px}
+.wrap h1{font-size:26px}
+.attn{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.attn-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.attn-h h2{font-size:18px;margin-right:4px}
+.attn-h .link{margin-left:auto}
+.nlist{display:grid;gap:8px}
+.nitem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px}
+.nitem .ico,.galert .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
+.nitem .nb{display:grid;min-width:0}
+.nitem .nb b{font-weight:600;overflow-wrap:anywhere}
+.nitem .nr{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.more{width:100%;margin-top:8px;border-style:dashed}
+.allclear{display:flex;gap:12px;align-items:center;color:var(--green)}
+.allclear b{color:var(--ink)}
+.galerts{display:grid;gap:6px;margin-top:14px}
+.galert{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--cs);color:var(--c);font-size:14px}
+.galert .ico{width:auto;height:auto;background:none}
+.galert b{color:var(--ink);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.kpi{background:var(--surface);padding:12px 16px}
+.kpi b{display:block;font:600 26px/1.25 'Prompt',sans-serif}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.red b{color:var(--red)}
+.kpi.amber b{color:var(--amber)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.bar input[type=search]{flex:1;min-width:180px}
+.chipbtn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr 1.1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--rail,var(--line));border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
+.row:hover{border-top-color:var(--brand);border-right-color:var(--brand);border-bottom-color:var(--brand)}
+.rcol{display:grid;gap:4px;justify-items:start}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.trackrow{display:flex;align-items:center;gap:10px}
+.track{display:flex;gap:3px;flex:1}
+.track i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.track i.done{background:var(--brand)}
+.track i.now{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.step{display:inline-flex;gap:6px;align-items:center;font-size:13px;min-height:30px;padding:3px 11px;font-family:inherit;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.step.done{background:var(--green-soft);color:var(--green);border-color:transparent;font-weight:600}
+.step.now{border-color:var(--brand);color:var(--brand);font-weight:600}
+.pct{font:600 14px 'Prompt',sans-serif;min-width:42px;text-align:right}
+.empty{padding:44px 20px;text-align:center;color:var(--mute);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);width:min(700px,94vw);max-height:92vh;padding:24px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(8,12,24,.55)}
+dialog[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+dialog.sheet{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(470px,100vw);border-radius:20px 0 0 20px;padding:0;animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sh-h{position:sticky;top:0;z-index:1;background:var(--surface);padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.sh-h div{display:flex;justify-content:space-between;align-items:center}
+.sh-h h2{font-size:20px}
+.sh-b{padding:14px 20px 28px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fchips button{padding:3px 12px;min-height:32px;font-size:13px;border-radius:99px}
+.box{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--surface2)}
+.ck{display:flex;gap:8px;align-items:center;margin:0;padding:4px 0;font-size:14px;color:var(--ink)}
+.ck input{width:auto}
+.out{background:var(--brand-soft);border-radius:10px;padding:12px;margin-top:12px;font-size:13px;white-space:pre-wrap;user-select:all}
+.urow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}
+.pv{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dhead h2{font-size:22px}
+.topic{margin:12px 0;font-size:16px}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+h3.sec{font-size:16px;margin:26px 0 10px}
+.count{font:600 12px 'Prompt',sans-serif;background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+.task{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:12px;padding:12px 14px;margin-top:10px}
+.st-red{--c:var(--red)}.st-amber{--c:var(--amber)}.st-blue{--c:var(--brand)}.st-green{--c:var(--green)}
+.thead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.sub{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:14px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tl{border-left:2px solid var(--line);margin:12px 0 0 6px;padding-left:18px}
+.m{margin-bottom:20px;position:relative}
+.m::before{content:"";position:absolute;left:-25px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--surface)}
+.m small{color:var(--mute)}
+.m img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;border:1px solid var(--line);cursor:zoom-in}
+.m img.big{max-height:none;cursor:zoom-out}
+.ph{margin-top:8px;color:var(--mute);font-size:13px}
+dialog.viewer{width:min(1000px,98vw);height:94vh;max-height:94vh;padding:0;overflow:hidden}
+dialog.viewer[open]{display:flex;flex-direction:column}
+.v-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.v-t{display:grid;min-width:0}.v-t b{overflow-wrap:anywhere}
+.v-a{display:flex;gap:6px;align-items:center}
+.v-b{flex:1;min-height:0;overflow:auto;background:var(--surface2);padding:12px;display:grid;gap:12px;justify-items:center;align-content:start}
+.vpage{background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.25);max-width:none}
+.vimg{max-width:100%;border-radius:8px}
+.v-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.v-f input{flex:1;min-width:200px}
+#toast{position:fixed;inset:auto auto 22px 50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:min(92vw,520px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);z-index:99}
+@media(max-width:860px){
+#login{grid-template-columns:1fr}
+.lbrand{padding:28px 24px}.stages{display:none}.lbrand h1{font-size:24px}
+}
+@media(max-width:760px){
+.row{grid-template-columns:1fr;gap:10px}
+.g2,.people{grid-template-columns:1fr}
+.uinfo{display:none}.userbtn{padding:4px}
+.wrap{padding:18px 14px 80px}.topbar-in{padding:10px 14px}
+dialog{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#printArea{display:none}
+.slips{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.slip{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px dashed #666;padding:9mm 7mm;min-height:62mm;break-inside:avoid;page-break-inside:avoid;color:#000;background:#fff;font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.slip .s-i{min-width:0;flex:1}
+.slip .s-t{font:600 13px 'Prompt',sans-serif;margin-bottom:6px}
+.slip .s-n{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.slip .s-r{font-size:12px;color:#444;margin-bottom:8px}
+.slip .s-l{font-size:11px;color:#444;margin-top:6px}
+.slip .s-v{font:600 17px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;overflow-wrap:anywhere}
+.slip .s-w{font-size:10px;color:#444;margin-top:8px}
+@media print{
+@page{size:A4;margin:10mm}
+body>*:not(#printArea){display:none!important}
+#printArea{display:block}
+html,body{background:#fff!important}
+.slip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#boot{min-height:100vh;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.slip .s-qr{width:26mm;flex:none;text-align:center;font-size:9px;line-height:1.3;color:#222}
+.slip .s-qr svg{width:26mm;height:26mm;display:block;margin:0 auto 1mm}
+/* แถบปุ่มลอยค้างด้านล่างของหน้าต่างที่เนื้อหายาว (หน้ากลุ่ม อัปเดตความคืบหน้า สั่งงาน ฯลฯ) */
+dialog{--dp:24px}
+dialog.sa{padding-bottom:0}
+dialog.sa .acts{position:sticky;bottom:0;z-index:5;margin:20px calc(-1 * var(--dp)) 0;padding:12px var(--dp) max(14px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 18px -12px rgba(8,12,24,.35);border-radius:0 0 20px 20px}
+@media(max-width:760px){dialog{--dp:18px}dialog.sa .acts{justify-content:stretch}dialog.sa .acts button{flex:1 1 auto}}
+/* ปุ่มรีเฟรช */
+.rbtn{display:inline-flex;align-items:center;gap:6px}
+.iconbtn.rbtn{display:grid}
+.rbtn .ricon{display:inline-grid;place-items:center}
+.tbtn{padding:0 14px;min-height:40px}
+@media(max-width:760px){.tbtn{padding:0;width:40px;justify-content:center}.tbtn .rlabel{display:none}}
+/* รูปโปรไฟล์ */
+.av.zoom{cursor:zoom-in}
+.av.zoom:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+dialog.photo{width:min(380px,92vw);text-align:center;padding:18px}
+#phImg{width:min(288px,70vw);height:min(288px,70vw);object-fit:cover;border-radius:16px;display:block;margin:0 auto 12px;background:var(--surface2)}
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--brand-soft);color:var(--brand);font-family:'Prompt',sans-serif;font-weight:600;flex:none;vertical-align:middle;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.avatar{overflow:hidden}
+.avstack{display:flex;margin-top:6px}
+.avstack .av{box-shadow:0 0 0 2px var(--surface);margin-left:-8px}
+.avstack .av:first-child{margin-left:0}
+.people{grid-template-columns:1fr}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px}
+.person{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.person .pn{display:grid;min-width:0}.person .pn b{font-weight:600;overflow-wrap:anywhere}
+.prof-top{display:flex;gap:16px;align-items:center;margin:14px 0 6px;flex-wrap:wrap}
+.m small .av{margin:0 2px}
+dialog.full{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:0 max(16px,calc((100vw - 960px)/2)) 40px}
+.uhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);padding:16px 0;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.uhead h2{font-size:22px}
+</style>
+
 </head>
 <body>
-    <iframe scrolling="yes" src="https://script.google.com/a/macros/kbs.ac.th/s/AKfycbwJ3Bi34_4hKXK1a8yPTLRZbn97PRsD47sck04riUetwmAjcgO4q6XCZqVDV_sVJG-b/exec"></iframe>
+
+<div id="boot"><div>กำลังเปิดระบบ...</div></div>
+<section id="login" hidden>
+  <button type="button" class="iconbtn theme-btn theme-fixed" onclick="toggleTheme()"></button>
+  <aside class="lbrand">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1.5"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.5"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5"/></svg></span>ติดตามงานวิจัยนักเรียน</div>
+    <div>
+      <h1>ความคืบหน้างานวิจัยของทุกกลุ่ม อยู่ในที่เดียว</h1>
+      <p>นักเรียนอัปเดตและส่งงานได้เอง ครูและที่ปรึกษาตรวจงานและติดตามได้ทันที</p>
+    </div>
+    <ol class="stages" aria-label="ขั้นตอนงานวิจัย">
+      <li><b>1</b>เสนอหัวข้อ</li><li><b>2</b>ทำโครงร่าง</li><li><b>3</b>เก็บข้อมูล</li>
+      <li><b>4</b>เขียนรายงาน</li><li><b>5</b>นำเสนอ</li><li><b>6</b>เสร็จสิ้น</li>
+    </ol>
+  </aside>
+  <div class="lform-w">
+    <form class="lform" id="fLogin" autocomplete="on">
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="meta">ใช้ชื่อผู้ใช้และรหัสผ่านที่ครูให้</p>
+      <label for="uName">ชื่อผู้ใช้ (username)</label>
+      <input id="uName" autocomplete="username" autocapitalize="none" required style="width:100%">
+      <label for="uPass">รหัสผ่าน</label>
+      <input id="uPass" type="password" autocomplete="current-password" required style="width:100%">
+      <div class="err" id="lErr" role="alert"></div>
+      <button class="pri" id="bLogin" style="width:100%;margin-top:8px">เข้าสู่ระบบ</button>
+      <p class="hint" style="margin-top:14px">ลืมรหัสผ่าน? ติดต่อครูผู้ดูแลระบบเพื่อขอรหัสใหม่</p>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header class="topbar"><div class="topbar-in">
+  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1.5"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.5"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5"/></svg></span><span>ติดตามงานวิจัย</span></div>
+  <button class="rbtn tbtn" id="btnRefresh" onclick="refreshView()" aria-label="รีเฟรชข้อมูล" title="รีเฟรชข้อมูล"><span class="ricon" id="icRef"></span><span class="rlabel">รีเฟรช</span></button>
+  <button class="iconbtn theme-btn" onclick="toggleTheme()"></button>
+  <button class="iconbtn" id="bell" onclick="openNotif()" aria-label="การแจ้งเตือน" title="การแจ้งเตือน"><span id="icBell"></span><span class="badge" id="bellCount" hidden></span></button>
+  <div class="usermenu">
+    <button class="userbtn" id="userBtn" onclick="toggleMenu()" aria-haspopup="menu" aria-expanded="false">
+      <span class="avatar" id="avatar" data-u=""></span><span class="uinfo"><b id="uNm"></b><span id="uRole"></span></span></button>
+    <div class="menu" id="userMenu" role="menu" hidden>
+      <button role="menuitem" onclick="toggleMenu(false);openProfile()">โปรไฟล์ของฉัน</button>
+      <button role="menuitem" onclick="toggleMenu(false);openPush()">การแจ้งเตือนบนอุปกรณ์</button>
+      <button id="bUsers" role="menuitem" onclick="toggleMenu(false);openUsers()" hidden>จัดการผู้ใช้</button>
+      <button role="menuitem" onclick="toggleMenu(false);askPw(false)">เปลี่ยนรหัสผ่าน</button>
+      <button role="menuitem" onclick="toggleMenu(false);logout()">ออกจากระบบ</button>
+    </div>
+  </div>
+</div></header>
+<main class="wrap">
+  <h1>ภาพรวมวันนี้</h1>
+  <div class="meta" id="today"></div>
+  <div class="meta" id="lastUp"></div>
+  <section id="attn" class="attn" aria-live="polite" hidden></section>
+  <div class="kpis" id="stats"></div>
+  <div class="bar" id="bar">
+    <input id="q" type="search" placeholder="ค้นหาชื่อกลุ่ม สมาชิก หรือหัวข้อ" aria-label="ค้นหา">
+    <select id="fClass" aria-label="กรองตามชั้น"></select>
+    <select id="fAdv" aria-label="กรองตามที่ปรึกษา"></select>
+    <select id="fStat" aria-label="กรองตามสถานะ"></select>
+    <button class="chipbtn" id="fAct" aria-pressed="false" onclick="toggleAct()"></button>
+    <button class="pri" id="btnNew" onclick="editGroup()" hidden>เพิ่มกลุ่ม</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+</div>
+
+<dialog id="dNotif" class="sheet" aria-label="การแจ้งเตือน">
+  <div class="sh-h"><div><h2>การแจ้งเตือน</h2>
+    <span style="display:flex;gap:6px"><button class="iconbtn rbtn" onclick="refreshView()" aria-label="รีเฟรชข้อมูล" title="รีเฟรชข้อมูล"><span class="ricon"></span></button><button class="iconbtn" onclick="dNotif.close()" aria-label="ปิด"><span id="icClose"></span></button></span></div>
+    <div class="fchips" id="nFilters"></div></div>
+  <div class="sh-b"><div class="nlist" id="nList"></div></div>
+</dialog>
+
+<dialog id="dPw"><form method="dialog" onsubmit="return false">
+  <h2 style="margin:0;font-size:18px" id="pwT">เปลี่ยนรหัสผ่าน</h2>
+  <p class="meta" id="pwMsg" style="margin:4px 0 0"></p>
+  <label>รหัสผ่านเดิม<input id="pOld" type="password" autocomplete="current-password"></label>
+  <label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)<input id="pNew" type="password" autocomplete="new-password"></label>
+  <label>ยืนยันรหัสผ่านใหม่<input id="pNew2" type="password" autocomplete="new-password"></label>
+  <div class="acts"><button id="pCancel" onclick="dPw.close()">ยกเลิก</button><button class="pri" onclick="savePw()">บันทึกรหัสผ่าน</button></div>
+</form></dialog>
+
+<dialog id="dUsers" class="full">
+  <div class="uhead"><h2>จัดการผู้ใช้</h2><span style="display:flex;gap:8px"><button class="rbtn" onclick="refreshView()" title="รีเฟรชรายชื่อผู้ใช้"><span class="ricon"></span>รีเฟรช</button><button onclick="dUsers.close()">ปิด</button></span></div>
+  <div class="g2">
+    <label>username<input id="nuUser" autocapitalize="none" placeholder="เช่น รหัสนักเรียน หรือ suda.t"></label>
+    <label>ชื่อ-นามสกุล<input id="nuName"></label>
+  </div>
+  <div class="g2">
+    <label>บทบาท<select id="nuRole" onchange="syncBulk()"></select></label>
+    <div style="align-self:end"><button class="pri" onclick="addUser()" style="width:100%">เพิ่มผู้ใช้</button></div>
+  </div>
+  <div class="err" id="uErr" role="alert"></div>
+  <label id="nuBulkL">เพิ่มนักเรียนหลายคน (บรรทัดละ 1 คน: ชื่อ, username)<textarea id="nuBulk" placeholder="สมชาย ใจดี, 12345&#10;สมหญิง รักเรียน, 12346"></textarea></label>
+  <button id="bBulk" onclick="bulkUsers()" style="margin-top:6px">นำเข้านักเรียน</button>
+  <div class="out" id="uOut" hidden></div>
+  <button class="pri" id="uPrint" onclick="printCreds()" hidden style="margin-top:8px">พิมพ์ใบรหัสผ่าน</button>
+  <h3 style="font-size:16px;margin:18px 0 0">รายชื่อผู้ใช้</h3>
+  <div id="uList"></div>
+  <div class="acts"><button onclick="dUsers.close()">ปิด</button></div>
+</dialog>
+
+<dialog id="dPhoto" class="photo" aria-label="รูปประจำตัว">
+  <img id="phImg" alt="">
+  <b id="phName" style="font-size:17px"></b>
+  <div class="meta" id="phMeta"></div>
+  <div class="acts" style="justify-content:center"><button onclick="dPhoto.close()">ปิด</button></div>
+</dialog>
+
+<dialog id="dPush"><h2 style="margin:0;font-size:18px">การแจ้งเตือนบนอุปกรณ์ (Push)</h2>
+  <div id="pushBody" style="margin-top:12px"></div>
+  <div class="acts"><button onclick="dPush.close()">ปิด</button></div>
+</dialog>
+
+<dialog id="dProf"><form method="dialog" onsubmit="return false">
+  <h2 style="margin:0;font-size:18px">โปรไฟล์ของฉัน</h2>
+  <div class="prof-top">
+    <span id="pAv"></span>
+    <div>
+      <button type="button" onclick="$('pFile').click()">เลือกรูปประจำตัว</button>
+      <button type="button" class="link" id="pRm" onclick="rmPhoto()">ลบรูป</button>
+      <div class="hint">รูปจะถูกตัดเป็นสี่เหลี่ยมจัตุรัสและย่อให้อัตโนมัติ</div>
+    </div>
+    <input id="pFile" type="file" accept="image/*" hidden>
+  </div>
+  <label>ชื่อ-นามสกุล<input id="pName" maxlength="80"></label>
+  <div class="g2">
+    <label>ชื่อผู้ใช้ (username)<input id="pUser" disabled></label>
+    <label>บทบาท<input id="pRole" disabled></label>
+  </div>
+  <div class="hint">ชื่อผู้ใช้และบทบาทเปลี่ยนเองไม่ได้ ถ้าต้องแก้ให้แจ้งครูผู้ดูแลระบบ</div>
+  <div class="acts">
+    <button class="link" onclick="dProf.close();askPw(false)">เปลี่ยนรหัสผ่าน</button>
+    <button onclick="dProf.close()">ยกเลิก</button>
+    <button class="pri" id="pSave" onclick="saveProf()">บันทึก</button>
+  </div>
+</form></dialog>
+
+<dialog id="dGrp" class="sa"><form method="dialog" onsubmit="return false">
+  <h2 id="dGrpT" style="margin:0;font-size:18px"></h2>
+  <div class="g2">
+    <label>ชื่อกลุ่ม<input id="gName"></label>
+    <label>ชั้น/ห้อง (เช่น ม.4/2)<input id="gClass"></label>
+  </div>
+  <label>หัวข้อวิจัย<textarea id="gTopic"></textarea></label>
+  <div id="gPeople">
+    <label>สมาชิกกลุ่ม (นักเรียน)</label><div class="box" id="gMem"></div>
+    <label>ที่ปรึกษา (ครู)</label><div class="box" id="gAdv"></div>
+  </div>
+  <div class="acts">
+    <button class="link" id="gDel" onclick="delGroup()">ลบกลุ่ม</button>
+    <button onclick="dGrp.close()">ยกเลิก</button>
+    <button class="pri" onclick="saveGrp()">บันทึก</button>
+  </div>
+</form></dialog>
+
+<dialog id="dDet" class="sa">
+  <div id="detBody"></div>
+  <div class="acts">
+    <button id="btnEdit" onclick="editGroup(cur)">แก้ไขกลุ่ม</button>
+    <button id="btnTask" onclick="newTask()">สั่งงาน</button>
+    <button class="pri" onclick="editLog()">อัปเดตความคืบหน้า</button>
+    <button class="rbtn" onclick="refreshView()" title="รีเฟรชข้อมูลกลุ่มนี้"><span class="ricon"></span>รีเฟรช</button>
+    <button onclick="dDet.close()">ปิด</button>
+  </div>
+</dialog>
+
+<dialog id="dLog" class="sa"><form method="dialog" onsubmit="return false">
+  <h2 style="margin:0;font-size:18px">อัปเดตความคืบหน้า</h2>
+  <div class="g2">
+    <label>วันที่เข้าพบที่ปรึกษา<input id="lDate" type="date"></label>
+    <label>ที่ปรึกษาที่เข้าพบ<select id="lMentorSel" onchange="mentorSel(true)"></select><input id="lMentor" placeholder="ระบุชื่อผู้ให้คำปรึกษา" maxlength="120" hidden style="margin-top:6px"></label>
+  </div>
+  <label>เรื่องที่ปรึกษา<textarea id="lDisc"></textarea></label>
+  <label>ข้อสรุป/คำแนะนำจากที่ปรึกษา<textarea id="lSum"></textarea></label>
+  <label>งานที่ต้องทำต่อ<textarea id="lTask"></textarea></label>
+  <div id="lStepsWrap"><label id="lStepsL">ขั้นตอนที่ทำเสร็จแล้ว</label><div class="box" id="lSteps"></div>
+  <div class="hint" id="lStepsHint">ติ๊กขั้นตอนที่เสร็จแล้ว ความคืบหน้าจะแสดงตามขั้นตอนที่ติ๊ก (ต้องเสร็จเรียงตามลำดับ)</div></div>
+  <label>วันนัดครั้งต่อไป<input id="lNext" type="date"></label>
+  <label>แนบภาพการเข้าพบ<input id="lPhoto" type="file" accept="image/*"></label>
+  <img id="lPv" class="pv" alt="ตัวอย่างรูปที่แนบ" hidden>
+  <div class="hint">ระบบย่อรูปให้อัตโนมัติ รูปเห็นได้เฉพาะสมาชิกกลุ่ม ที่ปรึกษา และผู้ดูแลระบบ</div>
+  <div class="acts">
+    <button onclick="dLog.close();dDet.showModal()">ยกเลิก</button>
+    <button class="pri" id="lSave" onclick="saveLg()">บันทึก</button>
+  </div>
+</form></dialog>
+
+<dialog id="dTask" class="sa"><form method="dialog" onsubmit="return false">
+  <h2 id="tT" style="margin:0;font-size:18px">สั่งงาน</h2>
+  <label>ชื่องาน<input id="tTitle"></label>
+  <label>รายละเอียด<textarea id="tDetail"></textarea></label>
+  <label>กำหนดส่ง<input id="tDue" type="date"></label>
+  <div id="tGroups"><label>สั่งงานให้กลุ่ม</label><div class="box" id="tGbox"></div></div>
+  <div class="acts"><button onclick="backDet(dTask)">ยกเลิก</button><button class="pri" onclick="saveTk()">บันทึก</button></div>
+</form></dialog>
+
+<dialog id="dSub" class="sa"><form method="dialog" onsubmit="return false">
+  <h2 id="sT" style="margin:0;font-size:18px">ส่งงาน</h2>
+  <label>ข้อความถึงครู/ที่ปรึกษา<textarea id="sNote"></textarea></label>
+  <label>แนบไฟล์งาน (ไม่เกิน 5 MB)<input id="sFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.txt,.zip"></label>
+  <div class="hint">รองรับ pdf, Word, PowerPoint, Excel, รูปภาพ, txt, zip</div>
+  <div class="acts"><button onclick="backDet(dSub)">ยกเลิก</button><button class="pri" id="sSave" onclick="saveSb()">ส่งงาน</button></div>
+</form></dialog>
+
+<dialog id="dRev" class="sa"><form method="dialog" onsubmit="return false">
+  <h2 style="margin:0;font-size:18px">ตรวจงาน</h2>
+  <label>ความเห็น/คำแนะนำ<textarea id="rComment"></textarea></label>
+  <div class="acts"><button onclick="backDet(dRev)">ยกเลิก</button>
+    <button onclick="doRev('revise')">ให้แก้ไข</button><button class="pri" onclick="doRev('approved')">ตรวจแล้ว (ผ่าน)</button></div>
+</form></dialog>
+<dialog id="dView" class="viewer" aria-label="ดูไฟล์งาน">
+  <div class="v-h"><div class="v-t"><b id="vName"></b><span class="meta" id="vInfo"></span></div>
+    <div class="v-a"><span id="vZoomBox"><button class="sm" onclick="zoomPdf(-0.25)" aria-label="ซูมออก">−</button> <button class="sm" onclick="zoomPdf(0.25)" aria-label="ซูมเข้า">+</button></span>
+      <button class="sm" onclick="vDl()">ดาวน์โหลด</button>
+      <button class="iconbtn" onclick="dView.close()" aria-label="ปิด"><span id="icClose2"></span></button></div></div>
+  <div class="v-b" id="vBody"></div>
+  <div class="v-f" id="vFoot" hidden>
+    <input id="vComment" placeholder="ความเห็น/คำแนะนำถึงนักเรียน (ไม่บังคับ)" aria-label="ความเห็นต่องานนี้">
+    <button onclick="vRev('revise')">ให้แก้ไข</button><button class="pri" onclick="vRev('approved')">ตรวจแล้ว (ผ่าน)</button>
+  </div>
+</dialog>
+
+<div id="printArea" aria-hidden="true" data-link="https://kruboyap.github.io/ST/"></div>
+<div id="toast" popover="manual" role="status" style="display:none"></div>
+
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.hidden=true;var l=document.getElementById("login"),e=document.getElementById("lErr");if(l)l.hidden=false;if(e)e.textContent="เปิดระบบไม่สำเร็จ (โหลดนานผิดปกติหรือสคริปต์ผิดพลาด) กรุณารีเฟรชหน้า หรือแจ้งผู้ดูแลระบบ"}},25000)</script>
+<script>/* qrcode-generator 2.0.4 (c) Kazuhiko Arase, MIT license */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+const STATUS=['เสนอหัวข้อ','ทำโครงร่าง','เก็บข้อมูล','เขียนรายงาน','นำเสนอ','เสร็จสิ้น'];
+const STEPS=STATUS.slice(0,5);
+const ROLE={admin:'ผู้ดูแลระบบ',instructor:'ครูผู้สอน',advisor:'ที่ปรึกษา',student:'นักเรียน'};
+const openT=new Set();let subTask=null,revId=null;
+let D={me:{},groups:[],logs:[],tasks:[],subs:[],users:[]},cur=null,editing=null,photoData='',forced=false,TOKEN='';
+try{TOKEN=sessionStorage.getItem('rt')||''}catch(e){}
+const saveTok=t=>{TOKEN=t;try{t?sessionStorage.setItem('rt',t):sessionStorage.removeItem('rt')}catch(e){}};
+const $=id=>document.getElementById(id);
+const dGrp=$('dGrp'),dDet=$('dDet'),dLog=$('dLog'),dPw=$('dPw'),dUsers=$('dUsers'),dTask=$('dTask'),dSub=$('dSub'),dRev=$('dRev'),dNotif=$('dNotif'),dView=$('dView'),dProf=$('dProf'),dPhoto=$('dPhoto'),dPush=$('dPush');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=e=>String(e&&e.message||e).replace(/^(Error|Exception):\s*/,'');
+/* ลิงก์ .../exec ของเว็บแอป Apps Script (ใช้เมื่อหน้านี้โฮสต์นอก Apps Script เช่น GitHub Pages) */
+const API_URL='https://script.google.com/macros/s/AKfycbwJ3Bi34_4hKXK1a8yPTLRZbn97PRsD47sck04riUetwmAjcgO4q6XCZqVDV_sVJG-b/exec';
+const HOSTED=!(window.google&&google.script&&google.script.run);
+async function callApi(fn,args){
+let j;
+try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});j=await r.json()}
+catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ต หรือตรวจว่าเว็บแอปตั้งสิทธิ์เป็น "ทุกคน"')}
+if(!j.ok)throw new Error(j.error);return j.data;
+}
+const run=(fn,...a)=>HOSTED?callApi(fn,a):new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';try{e.showPopover()}catch(_){}
+clearTimeout(e._t);e._t=setTimeout(()=>{try{e.hidePopover()}catch(_){}e.style.display='none'},3200)}
+async function api(fn,...a){
+try{return await run(fn,TOKEN,...a)}
+catch(e){const m=clean(e);
+if(m.includes('SESSION_EXPIRED')){toLogin('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่')}
+else if(m.includes('MUST_CHANGE')){askPw(true)}
+else toast(m);
+throw e}
+}
+async function call(fn,msg,...a){const r=await api(fn,...a);if(msg)toast(msg);return r}
+function toLogin(msg){
+saveTok('');welcomed=false;$('boot').hidden=true;[dGrp,dDet,dLog,dPw,dUsers,dTask,dSub,dRev,dNotif,dView,dProf,dPhoto,dPush].forEach(d=>d.open&&d.close());
+$('app').hidden=true;$('login').hidden=false;$('lErr').textContent=msg||'';
+$('uPass').value='';
+}
+$('fLogin').addEventListener('submit',async ev=>{
+ev.preventDefault();const b=$('bLogin');b.disabled=true;b.textContent='กำลังเข้าสู่ระบบ...';$('lErr').textContent='';
+try{const r=await run('login',$('uName').value,$('uPass').value);saveTok(r.token);$('uPass').value='';
+$('login').hidden=true;$('app').hidden=false;
+if(r.mustChange)askPw(true);else load().catch(()=>{});
+}catch(e){$('lErr').textContent=clean(e)}
+finally{b.disabled=false;b.textContent='เข้าสู่ระบบ'}
+});
+async function logout(){
+try{if(pushSupported()){const sub=await (await swReady()).pushManager.getSubscription();if(sub)await run('pushUnsubscribe',TOKEN,sub.endpoint)}}catch(e){}
+try{await run('logout',TOKEN)}catch(e){}toLogin('')}
+function askPw(force){
+$('boot').hidden=true;forced=force;['pOld','pNew','pNew2'].forEach(i=>$(i).value='');
+$('pwT').textContent=force?'ตั้งรหัสผ่านใหม่':'เปลี่ยนรหัสผ่าน';
+$('pwMsg').textContent=force?'ต้องเปลี่ยนรหัสผ่านชั่วคราวก่อนใช้งานครั้งแรก (ใส่รหัสที่ครูให้ในช่องรหัสเดิม)':'';
+$('pCancel').hidden=force;
+if(!dPw.open)dPw.showModal();
+}
+dPw.addEventListener('cancel',e=>{if(forced)e.preventDefault()});
+async function savePw(){
+if($('pNew').value!==$('pNew2').value)return toast('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน');
+try{await call('changePassword','เปลี่ยนรหัสผ่านแล้ว',$('pOld').value,$('pNew').value);
+forced=false;dPw.close();await load()}catch(e){}
+}
+const G=id=>D.groups.find(g=>g.id===id);
+const logsOf=id=>D.logs.filter(l=>l.groupId===id).sort((a,b)=>b.date.localeCompare(a.date));
+const lastLog=id=>logsOf(id)[0];
+const overdue=id=>{const l=lastLog(id);return l&&l.nextDate&&l.nextDate<today()};
+const isOrg=()=>D.me.isOrg;
+const staff=g=>['admin','instructor','advisor'].includes(g.myRole);
+const tasksOf=id=>D.tasks.filter(t=>t.groupId===id).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+const subsOf=id=>D.subs.filter(s=>s.taskId===id).sort((a,b)=>b.at.localeCompare(a.at));
+function tStatus(t){const l=subsOf(t.id)[0];
+if(!l)return t.dueDate&&t.dueDate<today()?{l:'เลยกำหนด',c:'red'}:{l:'ยังไม่ส่ง',c:''};
+if(l.review==='approved')return{l:'ตรวจแล้ว',c:'green'};
+if(l.review==='revise')return{l:'ให้แก้ไข',c:'amber'};
+return{l:'ส่งแล้ว รอตรวจ',c:'blue'}}
+const pending=id=>tasksOf(id).filter(t=>!subsOf(t.id).length);
+const lateCount=id=>pending(id).filter(t=>t.dueDate&&t.dueDate<today()).length;
+let NOTIF=[],nFilter='all',onlyAct=false,welcomed=false,lastLoad=0,scrollTo=null;
+const DAY=864e5,SEVL={red:'เร่งด่วน',amber:'รอดำเนินการ',blue:'งานค้าง'},SEVR={red:0,amber:1,blue:2};
+const KIND={late:'alert',soon:'clock',todo:'list',review:'check',revise:'edit',meet:'cal',stale:'clock'};
+const PATH={
+bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATH[n]}</svg>`;
+const dnum=s=>Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/DAY);
+const stepsOf=o=>Math.max(0,STATUS.indexOf(o.status));
+const stepText=o=>{const n=stepsOf(o);return n>=STEPS.length?'เสร็จครบทุกขั้นตอน':`เสร็จแล้ว ${n} จาก ${STEPS.length} ขั้นตอน`+(n?` · กำลังทำ: ${STEPS[n]}`:` · กำลังทำ: ${STEPS[0]}`)};
+const track=o=>{const n=stepsOf(o);return `<div class="track" role="img" aria-label="${esc(stepText(o))}">${STEPS.map((x,i)=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')}</div>`};
+const stepChips=(o,edit)=>{const n=stepsOf(o);return `<div class="steps">${STEPS.map((x,i)=>{
+const c=`step ${i<n?'done':i===n?'now':''}`,inner=`${i<n?ic('check',14):''}${esc(x)}`;
+return edit?`<button type="button" class="${c}" onclick="tickStep(${i})" aria-pressed="${i<n}" title="${i<n?'กดเพื่อยกเลิกว่าเสร็จ':'กดเพื่อทำเครื่องหมายว่าเสร็จ'}">${inner}</button>`:`<span class="${c}">${inner}</span>`}).join('')}</div>`
++(edit?'<div class="hint">ครู: กดที่ขั้นตอนเพื่อทำเครื่องหมายว่า "เสร็จแล้ว" กดซ้ำที่ขั้นที่เสร็จล่าสุดเพื่อยกเลิก</div>':'')};
+async function tickStep(i){const g=G(cur),n=stepsOf(g);
+try{await call('setSteps','อัปเดตความคืบหน้าแล้ว',cur,i<n?i:i+1);await load();openDetail(cur)}catch(e){}}
+function notifs(){
+const out=[];
+const add=(sev,kind,g,title,det,tid)=>out.push({sev,kind,gid:g.id,tid,title,det,sub:g.name+(det?' · '+det:'')});
+D.groups.forEach(g=>{
+const stf=staff(g),stu=g.myRole==='student';
+tasksOf(g.id).forEach(t=>{
+const last=subsOf(t.id)[0],d=t.dueDate?dnum(t.dueDate):null;
+if(!last){
+if(d!==null&&d<0)add('red','late',g,(stu?'เลยกำหนดส่ง: ':'กลุ่มยังไม่ส่งงาน: ')+t.title,`เกินกำหนด ${-d} วัน`,t.id);
+else if(d!==null&&d<=3)add('amber','soon',g,'ใกล้ครบกำหนด: '+t.title,d===0?'ส่งภายในวันนี้':`อีก ${d} วัน`,t.id);
+else if(stu)add('blue','todo',g,'งานค้างส่ง: '+t.title,t.dueDate?'กำหนดส่ง '+t.dueDate:'ไม่กำหนดวันส่ง',t.id);
+}else if(!last.review){
+if(stf)add('amber','review',g,'รอตรวจ: '+t.title,`ส่งโดย ${last.byName} เมื่อ ${last.at}`,t.id);
+}else if(last.review==='revise'&&stu){
+add('amber','revise',g,'ต้องแก้ไขแล้วส่งใหม่: '+t.title,last.comment||'ดูความเห็นของครูในงานที่ส่ง',t.id);
+}
+});
+const l=lastLog(g.id);
+if(l&&l.nextDate&&g.status!=='เสร็จสิ้น'){
+const d=dnum(l.nextDate);
+if(d<0)add('red','meet',g,'เลยนัดพบที่ปรึกษา',`นัดไว้ ${l.nextDate} (เกิน ${-d} วัน)`);
+else if(d<=3)add('amber','meet',g,'ใกล้ถึงวันนัดพบที่ปรึกษา',d===0?'นัดไว้วันนี้':`นัดไว้ ${l.nextDate} (อีก ${d} วัน)`);
+}
+if(g.updated&&g.status!=='เสร็จสิ้น'){const a=-dnum(g.updated);if(a>=14)add('amber','stale',g,`ไม่มีการอัปเดต ${a} วัน`,'อัปเดตล่าสุด '+g.updated);}
+});
+return out.sort((a,b)=>SEVR[a.sev]-SEVR[b.sev]);
+}
+const nItem=(n,i)=>`<button class="nitem sev-${n.sev}" onclick="openN(${i})"><span class="ico">${ic(KIND[n.kind])}</span>
+<span class="nb"><b>${esc(n.title)}</b><span class="meta">${esc(n.sub)}</span></span>
+<span class="nr"><span class="pill ${n.sev}">${SEVL[n.sev]}</span>${ic('chev',16)}</span></button>`;
+function openN(i){const n=NOTIF[i];if(!n)return;if(dNotif.open)dNotif.close();if(n.tid)openT.add(n.tid);scrollTo=n.tid||null;openDetail(n.gid)}
+function openNotif(){nFilter='all';renderNotif();dNotif.showModal()}
+function renderNotif(){
+const cnt=k=>k==='all'?NOTIF.length:NOTIF.filter(n=>n.sev===k).length;
+$('nFilters').innerHTML=[['all','ทั้งหมด'],['red','เร่งด่วน'],['amber','รอดำเนินการ'],['blue','งานค้าง']].filter(([k])=>k==='all'||cnt(k))
+.map(([k,l])=>`<button class="chipbtn" aria-pressed="${nFilter===k}" onclick="nFilter='${k}';renderNotif()">${l} ${cnt(k)}</button>`).join('');
+const L=NOTIF.map((n,i)=>[n,i]).filter(([n])=>nFilter==='all'||n.sev===nFilter);
+$('nList').innerHTML=L.length?L.map(([n,i])=>nItem(n,i)).join(''):'<div class="empty">ไม่มีรายการแจ้งเตือน</div>';
+}
+function renderAttn(){
+const N=NOTIF,r=N.filter(n=>n.sev==='red').length,a=N.filter(n=>n.sev==='amber').length,b=N.filter(n=>n.sev==='blue').length;
+const bc=$('bellCount');bc.hidden=!N.length;bc.textContent=N.length>99?'99+':N.length;
+$('bell').classList.toggle('urgent',r>0);
+$('bell').setAttribute('aria-label',N.length?`การแจ้งเตือน ${N.length} รายการ`:'การแจ้งเตือน');
+document.title=(N.length?`(${N.length}) `:'')+'ติดตามงานวิจัยนักเรียน';
+const p=$('attn');p.hidden=!D.groups.length;
+if(!N.length){p.innerHTML=`<div class="allclear">${ic('check',26)}<div><b>ไม่มีรายการค้าง</b><div class="meta">ไม่มีงานค้างส่ง ไม่มีนัดเลยกำหนด และทุกกลุ่มมีการอัปเดตล่าสุด</div></div></div>`;return}
+p.innerHTML=`<div class="attn-h"><h2>ต้องดำเนินการ</h2><div class="pills">${r?`<span class="pill red">เร่งด่วน ${r}</span>`:''}${a?`<span class="pill amber">รอดำเนินการ ${a}</span>`:''}${b?`<span class="pill blue">งานค้าง ${b}</span>`:''}</div>
+<button class="link" onclick="openNotif()">ดูทั้งหมด (${N.length})</button></div>
+<div class="nlist">${N.slice(0,4).map((n,i)=>nItem(n,i)).join('')}</div>
+${N.length>4?`<button class="more" onclick="openNotif()">ดูอีก ${N.length-4} รายการ</button>`:''}`;
+}
+async function load(){
+D=await api('getData');lastLoad=Date.now();
+$('lastUp').textContent='อัปเดตข้อมูลล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';
+$('boot').hidden=true;$('login').hidden=true;$('app').hidden=false;
+const nm=D.me.name||'',s=nm.replace(/^(เด็กหญิง|เด็กชาย|นางสาว|นาย|นาง|ครู|ด\.ช\.|ด\.ญ\.|น\.ส\.)\s*/,'').trim()||nm;
+const av0=$('avatar');av0.dataset.u=D.me.username;av0.dataset.n=nm;av0.innerHTML=avInner(nm,AV[D.me.username]&&AV[D.me.username].data);
+$('uNm').textContent=nm;$('uRole').textContent=ROLE[D.me.role]||'';
+$('btnNew').hidden=$('bUsers').hidden=!isOrg();
+const plain=['student','advisor'].includes(D.me.role);
+['q','fClass','fAdv','fStat','fAct'].forEach(i=>$(i).hidden=plain);
+$('bar').hidden=plain;if(plain)onlyAct=false;
+$('today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+render();loadAvatars();
+if(!welcomed){welcomed=true;syncPush();const r=NOTIF.filter(n=>n.sev==='red').length;
+if(r)toast(`มี ${r} รายการเร่งด่วนที่ต้องดำเนินการ`);else if(NOTIF.length)toast(`มี ${NOTIF.length} รายการที่ต้องดำเนินการ`)}
+}
+function opts(sel,arr,all){const k=sel.value;sel.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');sel.value=k}
+function toggleAct(){onlyAct=!onlyAct;render()}
+function render(){
+const S=D.groups,N=NOTIF=notifs();
+renderAttn();
+const stu=D.me.role==='student';
+const kp=[['กลุ่มทั้งหมด',S.length,''],['กำลังทำ',S.filter(g=>g.status!=='เสร็จสิ้น').length,''],['เสร็จสิ้น',S.filter(g=>g.status==='เสร็จสิ้น').length,''],
+['เลยนัดพบ',S.filter(g=>overdue(g.id)).length,'red'],['งานเลยกำหนด',S.reduce((n,g)=>n+lateCount(g.id),0),'red'],
+stu?['งานค้างส่ง',S.reduce((n,g)=>n+pending(g.id).length,0),'amber']:['รอตรวจ',N.filter(n=>n.kind==='review').length,'amber']];
+$('stats').innerHTML=kp.map(([l,n,c])=>`<div class="kpi ${n?c:''}"><b>${n}</b><span>${l}</span></div>`).join('');
+const u=f=>[...new Set(S.flatMap(f).filter(Boolean))].sort();
+opts($('fClass'),u(g=>[g.class]),'ทุกชั้น');opts($('fAdv'),u(g=>g.advisorList.map(a=>a.name)),'ทุกที่ปรึกษา');opts($('fStat'),STATUS,'ทุกสถานะ');
+const withN=new Set(N.map(n=>n.gid));
+$('fAct').setAttribute('aria-pressed',onlyAct);$('fAct').textContent=`ต้องดำเนินการ (${withN.size})`;
+const rank=id=>{const k=N.filter(n=>n.gid===id).map(n=>SEVR[n.sev]);return k.length?Math.min(...k):9};
+const q=$('q').value.trim().toLowerCase();
+const L=S.filter(g=>(!q||(g.name+g.topic+g.memberList.map(m=>m.name).join()).toLowerCase().includes(q))
+&&(!$('fClass').value||g.class===$('fClass').value)&&(!$('fStat').value||g.status===$('fStat').value)
+&&(!$('fAdv').value||g.advisorList.some(a=>a.name===$('fAdv').value))&&(!onlyAct||withN.has(g.id)))
+.sort((a,b)=>rank(a.id)-rank(b.id)||String(a.name).localeCompare(String(b.name),'th'));
+$('list').innerHTML=L.length?L.map(g=>{
+const l=lastLog(g.id),gn=N.filter(n=>n.gid===g.id),c=k=>gn.filter(n=>n.sev===k).length;
+const rail=c('red')?'var(--red)':c('amber')?'var(--amber)':c('blue')?'var(--brand)':'var(--line)';
+return `<div class="row" style="--rail:${rail}" tabindex="0" role="button" onclick="openDetail('${g.id}')" onkeydown="if(event.key==='Enter')openDetail('${g.id}')">
+<div><div class="name">${esc(g.name)}</div><div class="meta">${esc(g.class)} · ${g.memberList.length} คน</div><div class="meta">ที่ปรึกษา ${esc(g.advisorList.map(a=>a.name).join(', '))||'-'}</div>${avStack(g)}</div>
+<div>${esc(g.topic)||'<span class="meta">ยังไม่ระบุหัวข้อ</span>'}</div>
+<div><div class="trackrow">${track(g)}<span class="pct">${stepsOf(g)}/${STEPS.length}</span></div><div class="meta">${stepText(g)}</div></div>
+<div class="rcol"><div class="pills">${c('red')?`<span class="pill red">เร่งด่วน ${c('red')}</span>`:''}${c('amber')?`<span class="pill amber">รอดำเนินการ ${c('amber')}</span>`:''}${c('blue')?`<span class="pill blue">งานค้าง ${c('blue')}</span>`:''}</div>
+<div class="meta">${l?'พบที่ปรึกษาล่าสุด '+l.date:'ยังไม่เคยบันทึกการเข้าพบ'}</div></div>
+</div>`}).join(''):`<div class="empty">${S.length?'ไม่พบกลุ่มที่ตรงกับตัวกรอง':isOrg()?'ยังไม่มีกลุ่ม กด "เพิ่มกลุ่ม" เพื่อเริ่มต้น':'ยังไม่พบกลุ่มของคุณ ให้ครูเพิ่มชื่อคุณเป็นสมาชิกหรือที่ปรึกษาของกลุ่มก่อน'}</div>`;
+}
+['q','fClass','fAdv','fStat'].forEach(i=>$(i).addEventListener('input',render));
+/* ---------- รูปโปรไฟล์ ---------- */
+const AV={};let avBusy=false,profPhoto;
+const initial=n=>{const s=String(n||'').replace(/^(เด็กหญิง|เด็กชาย|นางสาว|นาย|นาง|ครู|ด\.ช\.|ด\.ญ\.|น\.ส\.)\s*/,'').trim()||String(n||'');return s?s.slice(0,/[เแโใไ]/.test(s[0])?2:1):'?'};
+const avInner=(name,data)=>data?`<img src="${data}" alt="">`:esc(initial(name));
+const canZoom=()=>['admin','instructor','advisor'].includes(D.me.role);
+const zoomAttr=(name,has)=>has&&canZoom()?` class="av zoom" role="button" tabindex="0" aria-label="ดูรูปของ ${esc(name)}"`:' class="av"';
+const av=(u,name,size=32,data)=>`<span${zoomAttr(name,data===undefined&&AV[u]&&AV[u].data)} data-u="${esc(u)}" data-n="${esc(name)}"${data!==undefined?' data-fixed="1"':''} style="width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px">${avInner(name,data!==undefined?data:(AV[u]&&AV[u].data))}</span>`;
+function paintAvatars(){
+document.querySelectorAll('[data-u]').forEach(el=>{
+if(el.dataset.fixed)return;
+const d=(AV[el.dataset.u]&&AV[el.dataset.u].data)||'',img=el.querySelector('img');
+if(d!==(img?img.getAttribute('src'):''))el.innerHTML=avInner(el.dataset.n||'',d);
+if(el.classList.contains('av')){
+const z=!!d&&canZoom();el.classList.toggle('zoom',z);
+if(z){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','ดูรูปของ '+(el.dataset.n||''))}
+else{el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label')}
+}
+});
+}
+async function loadAvatars(){
+if(avBusy)return;avBusy=true;
+try{
+const pv=D.pv||{};
+Object.keys(AV).forEach(u=>{if(!pv[u])delete AV[u]});
+const need=Object.keys(pv).filter(u=>!AV[u]||AV[u].v!==pv[u]);
+for(let i=0;i<need.length;i+=30){
+const part=need.slice(i,i+30),res=await run('getAvatars',TOKEN,part);
+part.forEach(u=>{if(res&&res[u])AV[u]={v:pv[u],data:res[u]}});
+paintAvatars();
+}
+paintAvatars();
+}catch(e){}finally{avBusy=false}
+}
+const avStack=g=>{const m=g.memberList;if(!m.length)return '';
+return `<div class="avstack">${m.slice(0,5).map(p=>av(p.username,p.name,26)).join('')}${m.length>5?`<span class="av" style="width:26px;height:26px;font-size:11px">+${m.length-5}</span>`:''}</div>`};
+const person=(p,role)=>`<div class="person">${av(p.username,p.name,40)}<div class="pn"><b>${esc(p.name)}</b><span class="meta">${role}</span></div></div>`;
+const plist=(a,role)=>a.length?`<div class="plist">${a.map(p=>person(p,role)).join('')}</div>`:'<div class="meta">-</div>';
+function squarePhoto(file){return new Promise((ok,no)=>{
+const r=new FileReader();r.onerror=no;
+r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('อ่านไฟล์รูปไม่ได้'));
+im.onload=()=>{const S=192,m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=S;
+const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
+x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+let out='';for(const q of [.82,.7,.6,.5,.4]){out=c.toDataURL('image/jpeg',q);if(out.length<38000)break}
+out.length<45000?ok(out):no(new Error('รูปใหญ่เกินไป'))};
+im.src=r.result};
+r.readAsDataURL(file)})}
+function paintProf(){
+const d=profPhoto===undefined?(AV[D.me.username]&&AV[D.me.username].data)||'':profPhoto;
+$('pAv').innerHTML=av(D.me.username,$('pName').value||D.me.name,84,d);$('pRm').hidden=!d;
+}
+function openProfile(){
+profPhoto=undefined;$('pFile').value='';
+$('pName').value=D.me.name||'';$('pUser').value=D.me.username;$('pRole').value=ROLE[D.me.role]||'';
+paintProf();dProf.showModal();
+}
+$('pFile').addEventListener('change',async e=>{
+const f=e.target.files[0];if(!f)return;
+try{profPhoto=await squarePhoto(f);paintProf()}catch(err){toast(clean(err))}
+});
+$('pName').addEventListener('input',()=>{if(!profPhoto&&!(AV[D.me.username]&&AV[D.me.username].data))paintProf()});
+function rmPhoto(){profPhoto='';paintProf()}
+async function saveProf(){
+const name=$('pName').value.trim();if(!name)return toast('กรอกชื่อ-นามสกุล');
+const b=$('pSave');b.disabled=true;b.textContent='กำลังบันทึก...';
+try{
+const r=await call('saveProfile','บันทึกโปรไฟล์แล้ว',{name,photoOp:profPhoto===undefined?'keep':profPhoto===''?'remove':'set',photo:profPhoto||''});
+const u=D.me.username;
+if(profPhoto)AV[u]={v:r.photoV,data:profPhoto};else if(profPhoto==='')delete AV[u];
+dProf.close();await load();
+}catch(e){}finally{b.disabled=false;b.textContent='บันทึก'}
+}
+/* ครูคลิกรูปประจำตัวเพื่อดูภาพขยาย */
+const roleOfUser=u=>{for(const g of D.groups){if(g.memberList.some(p=>p.username===u))return 'นักเรียน';if(g.advisorList.some(p=>p.username===u))return 'ที่ปรึกษา'}return ''};
+function showPhoto(u,name){
+const d=AV[u]&&AV[u].data;if(!d)return;
+$('phImg').src=d;$('phImg').alt='รูปของ '+name;$('phName').textContent=name;
+$('phMeta').textContent=[roleOfUser(u),u].filter(Boolean).join(' · ');
+dPhoto.showModal();
+}
+document.addEventListener('click',e=>{
+const el=e.target.closest&&e.target.closest('.av[data-u]');
+if(!el||el.dataset.fixed||!canZoom())return;
+const u=el.dataset.u;if(!(AV[u]&&AV[u].data))return;
+e.stopPropagation();e.preventDefault();showPhoto(u,el.dataset.n||'');
+},true);
+document.addEventListener('keydown',e=>{
+if(e.key!=='Enter'&&e.key!==' ')return;
+const el=e.target.closest&&e.target.closest('.av.zoom[data-u]');
+if(el){e.stopPropagation();e.preventDefault();el.click()}
+},true);
+dPhoto.addEventListener('click',e=>{if(e.target===dPhoto)dPhoto.close()});
+/* ---------- การแจ้งเตือนแบบพุช (ทำงานเมื่อเปิดจากหน้าที่โฮสต์บน GitHub Pages) ---------- */
+const PUSH_PAGE=$('printArea').dataset.link||'';
+const pushSupported=()=>HOSTED&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('service worker ยังไม่พร้อม')),5000))]);
+const b64u2u8=s=>{const b=(s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let pushPub='';
+const pbox=h=>{$('pushBody').innerHTML=h};
+async function openPush(){pbox('<div class="meta">กำลังตรวจสอบ...</div>');dPush.showModal();await renderPush()}
+async function renderPush(){
+if(!HOSTED)return pbox(`<p>การแจ้งเตือนแบบพุชใช้ไม่ได้ในหน้านี้ เพราะเบราว์เซอร์ไม่ให้เว็บที่ฝังอยู่ในกรอบขอสิทธิ์แจ้งเตือน</p>
+<p class="meta" style="margin-top:8px">ให้เปิดระบบจากลิงก์ที่โฮสต์ไว้แทน แล้วกลับมาเปิดการแจ้งเตือนที่เมนูนี้</p>
+<div class="acts" style="justify-content:flex-start"><button class="pri" onclick="window.open('${esc(PUSH_PAGE)}','_blank','noopener')">เปิดหน้าที่ใช้พุชได้</button></div>`);
+if(!pushSupported())return pbox('<p>เบราว์เซอร์หรืออุปกรณ์นี้ไม่รองรับการแจ้งเตือนแบบพุช</p><p class="meta" style="margin-top:8px">iPhone/iPad (iOS 16.4 ขึ้นไป): เปิดลิงก์ใน Safari แล้วกดปุ่มแชร์ → "เพิ่มลงในหน้าจอโฮม" จากนั้นเปิดจากไอคอนบนหน้าจอโฮม จึงจะเปิดการแจ้งเตือนได้</p>');
+let info;try{info=await api('pushInfo')}catch(e){return pbox(`<div class="err">${esc(clean(e))}</div>`)}
+pushPub=info.publicKey;
+if(!pushPub)return pbox('<p>ระบบยังไม่ได้เปิดใช้งานฝั่งเซิร์ฟเวอร์</p><p class="meta" style="margin-top:8px">ให้เจ้าของสคริปต์รันฟังก์ชัน setupPush ในตัวแก้ไข Apps Script หนึ่งครั้ง</p>');
+let sub=null;try{sub=await (await swReady()).pushManager.getSubscription()}catch(e){return pbox(`<div class="err">${esc(clean(e))}</div>`)}
+const perm=Notification.permission;
+if(perm==='denied')return pbox('<p>เบราว์เซอร์บล็อกการแจ้งเตือนของเว็บนี้ไว้</p><p class="meta" style="margin-top:8px">กดไอคอนกุญแจหรือไอคอนตั้งค่าข้างช่องที่อยู่เว็บ แล้วเปลี่ยน "การแจ้งเตือน" เป็น "อนุญาต" จากนั้นกลับมาที่นี่</p>');
+if(sub&&perm==='granted')return pbox(`<p><span class="pill green">เปิดอยู่</span> อุปกรณ์นี้จะได้รับการแจ้งเตือนเมื่อมีงานใหม่ มีการส่งงาน ตรวจงาน และใกล้ถึงกำหนด แม้ไม่ได้เปิดเว็บอยู่</p>
+<div class="acts" style="justify-content:flex-start"><button onclick="testPush()">ส่งข้อความทดสอบ</button><button onclick="disablePush()">ปิดการแจ้งเตือนบนอุปกรณ์นี้</button></div>`);
+pbox(`<p>เปิดการแจ้งเตือนเพื่อรับข่าวสารแม้ไม่ได้เปิดเว็บอยู่ เช่น มีงานใหม่ ถึงกำหนดส่ง หรือครูตรวจงานแล้ว</p>
+<div class="acts" style="justify-content:flex-start"><button class="pri" onclick="enablePush()">เปิดการแจ้งเตือนบนอุปกรณ์นี้</button></div>`);
+}
+async function enablePush(){
+try{
+if(await Notification.requestPermission()!=='granted'){toast('ไม่ได้รับอนุญาตให้แจ้งเตือน');return renderPush()}
+const reg=await swReady();
+let sub=await reg.pushManager.getSubscription();
+if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u2u8(pushPub)});
+await call('pushSubscribe','เปิดการแจ้งเตือนบนอุปกรณ์นี้แล้ว',Object.assign(sub.toJSON(),{ua:navigator.userAgent.slice(0,100)}));
+}catch(e){toast(clean(e))}
+renderPush();
+}
+async function disablePush(){
+try{const sub=await (await swReady()).pushManager.getSubscription();
+if(sub){try{await call('pushUnsubscribe',null,sub.endpoint)}catch(e){}await sub.unsubscribe()}
+toast('ปิดการแจ้งเตือนบนอุปกรณ์นี้แล้ว')}catch(e){toast(clean(e))}
+renderPush();
+}
+async function testPush(){try{await call('pushTest','ส่งข้อความทดสอบแล้ว รอสักครู่')}catch(e){}}
+/* หลังล็อกอิน: ผูกอุปกรณ์ที่เคยอนุญาตแล้วเข้ากับผู้ใช้คนปัจจุบัน (กรณีหลายคนใช้เครื่องเดียวกัน) */
+async function syncPush(){
+if(!pushSupported()||Notification.permission!=='granted')return;
+try{const sub=await (await swReady()).pushManager.getSubscription();
+if(sub)await run('pushSubscribe',TOKEN,Object.assign(sub.toJSON(),{ua:navigator.userAgent.slice(0,100)}))}catch(e){}
+}
+let lastCreds=[];
+function showOut(rows){
+lastCreds=rows.filter(r=>r&&r.tempPassword);
+$('uPrint').hidden=!lastCreds.length;
+const o=$('uOut');o.hidden=!rows.length;
+o.textContent='จดรหัสผ่านชั่วคราวนี้ให้ผู้ใช้ (จะแสดงครั้งเดียว ผู้ใช้ต้องเปลี่ยนรหัสเมื่อเข้าครั้งแรก)\n'+
+rows.map(r=>r.error?`${r.username}: ไม่สำเร็จ - ${r.error}`:`${r.username}  /  ${r.tempPassword||'(มีอยู่แล้ว ไม่เปลี่ยนรหัส)'}`).join('\n');
+}
+function openUsers(){showOut([]);uMsg('');
+$('nuRole').innerHTML=(D.me.isAdmin?['student','advisor','instructor','admin']:['student','advisor']).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('');
+syncBulk();renderUsers();dUsers.showModal()}
+/* ปุ่มนำเข้าหลายคนใช้บทบาทที่เลือกไว้ในช่อง "บทบาท" */
+const BULKEX={student:'สมชาย ใจดี, 12345\nสมหญิง รักเรียน, 12346',advisor:'ครูมานี ใจดี, krumani\nครูสุดา รักเรียน, krusuda',instructor:'ครูมานะ ตั้งใจ, kru.mana\nครูวีณา ใจงาม, kru.weena',admin:'ผู้ดูแล หนึ่ง, admin1'};
+function syncBulk(){const r=$('nuRole').value||'student',n=ROLE[r];
+$('nuBulkL').firstChild.textContent=`เพิ่ม${n}หลายคน (บรรทัดละ 1 คน: ชื่อ, username)`;
+$('bBulk').textContent=`นำเข้า${n}`;$('nuBulk').placeholder=BULKEX[r]||''}
+function renderUsers(){
+$('uList').innerHTML=D.users.map(u=>`<div class="urow"><div><b>${esc(u.name)}</b> <span class="meta">${esc(u.username)}</span>
+<span class="tag">${ROLE[u.role]}</span>${u.active?'':' <span class="tag late">ปิดใช้งาน</span>'}${u.mustChange?' <span class="meta">รอเปลี่ยนรหัส</span>':''}</div>
+<div><button class="sm" onclick="resetPw('${esc(u.username)}')">รีเซ็ตรหัสผ่าน</button>
+${u.username===D.me.username?'':`<button class="sm" onclick="toggleUser('${esc(u.username)}')">${u.active?'ปิดใช้งาน':'เปิดใช้งาน'}</button>
+<button class="sm" onclick="delUser('${esc(u.username)}')">ลบ</button>`}</div></div>`).join('')||'<div class="meta">ยังไม่มีผู้ใช้</div>';
+}
+async function refreshUsers(){await load();renderUsers()}
+function uMsg(t){$('uErr').textContent=t||''}
+async function addUser(){
+uMsg('');
+const u=$('nuUser').value.trim(),n=$('nuName').value.trim();
+if(!u&&!n){
+return uMsg($('nuBulk').value.trim()
+?'ดูเหมือนคุณวางรายชื่อหลายคนไว้ในช่องด้านล่าง ให้กดปุ่มนำเข้าใต้ช่องนั้นแทน (ปุ่ม "เพิ่มผู้ใช้" ใช้เพิ่มทีละคน)'
+:'กรอก username และชื่อ-นามสกุล หรือวางรายชื่อหลายคนในช่องด้านล่างแล้วกดปุ่มนำเข้า');
+}
+if(!u)return uMsg('กรอก username');
+if(!n)return uMsg('กรอกชื่อ-นามสกุล');
+try{const r=await call('saveUser',null,{username:$('nuUser').value,name:$('nuName').value,role:$('nuRole').value,create:true});
+showOut([r]);$('nuUser').value=$('nuName').value='';await refreshUsers()}catch(e){}
+}
+async function bulkUsers(){
+uMsg('');
+if(!$('nuBulk').value.trim())return uMsg('วางรายชื่อก่อน บรรทัดละ 1 คน ในรูปแบบ ชื่อ-นามสกุล, username');
+try{const r=await call('importUsers',null,$('nuBulk').value,$('nuRole').value);showOut(r);$('nuBulk').value='';await refreshUsers()}catch(e){}
+}
+async function resetPw(u){if(!confirm('รีเซ็ตรหัสผ่านของ '+u+'?'))return;
+try{showOut([await call('resetPassword',null,u)]);await refreshUsers()}catch(e){}}
+async function toggleUser(u){const x=D.users.find(v=>v.username===u);
+try{await call('saveUser','อัปเดตแล้ว',{username:u,name:x.name,role:x.role,active:x.active?0:1});await refreshUsers()}catch(e){}}
+async function delUser(u){if(!confirm('ลบผู้ใช้ '+u+' ออกจากระบบและทุกกลุ่ม?'))return;
+try{await call('deleteUser','ลบแล้ว',u);await refreshUsers()}catch(e){}}
+function qrSvg(text){
+try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}
+}
+function printCreds(){
+if(!lastCreds.length)return toast('ไม่มีรหัสผ่านให้พิมพ์');
+const link=$('printArea').dataset.link||'',qr=link?qrSvg(link):'';
+$('printArea').innerHTML='<div class="slips">'+lastCreds.map(r=>`<div class="slip"><div class="s-i">
+<div class="s-t">ติดตามงานวิจัยนักเรียน</div>
+<div class="s-n">${esc(r.name||r.username)}</div>
+<div class="s-r">${esc(ROLE[r.role]||'')}</div>
+<div class="s-l">ชื่อผู้ใช้ (username)</div><div class="s-v">${esc(r.username)}</div>
+<div class="s-l">รหัสผ่านชั่วคราว</div><div class="s-v">${esc(r.tempPassword)}</div>
+<div class="s-w">ต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก<br>เข้าระบบที่ ${esc(link)}</div>
+</div>${qr?`<div class="s-qr">${qr}<div>สแกนเพื่อเข้าระบบ</div></div>`:''}</div>`).join('')+'</div>';
+setTimeout(()=>window.print(),150);
+}
+window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
+const ck=(arr,sel,name)=>arr.map(u=>`<label class="ck"><input type="checkbox" name="${name}" value="${esc(u.username)}" ${sel.includes(u.username)?'checked':''}> ${esc(u.name)} <span class="meta">(${esc(u.username)})</span></label>`).join('')||'<div class="meta">ยังไม่มีผู้ใช้บทบาทนี้ ไปที่ "จัดการผู้ใช้" เพื่อเพิ่ม</div>';
+const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value).join(',');
+function editGroup(id){
+editing=id?G(id):null;const g=editing||{memberList:[],advisorList:[]};
+$('dGrpT').textContent=editing?'แก้ไขข้อมูลกลุ่ม':'เพิ่มกลุ่ม';
+$('gName').value=g.name||'';$('gClass').value=g.class||'';$('gTopic').value=g.topic||'';
+{
+$('gMem').innerHTML=ck(D.users.filter(u=>u.role==='student'&&u.active),g.memberList.map(m=>m.username),'mem');
+$('gAdv').innerHTML=ck(D.users.filter(u=>u.role==='advisor'&&u.active),g.advisorList.map(m=>m.username),'adv');
+}
+$('gDel').hidden=!editing;
+dDet.close();dGrp.showModal();
+}
+async function saveGrp(){
+if(!$('gName').value.trim())return toast('กรอกชื่อกลุ่มก่อนบันทึก');
+try{await call('saveGroup','บันทึกแล้ว',{id:editing?.id,name:$('gName').value.trim(),class:$('gClass').value.trim(),
+topic:$('gTopic').value.trim(),members:picked('mem'),advisors:picked('adv')});
+dGrp.close();await load();if(editing)openDetail(editing.id)}catch(e){}
+}
+async function delGroup(){
+if(!confirm('ลบกลุ่มนี้พร้อมบันทึกและรูปทั้งหมด?'))return;
+try{await call('deleteGroup','ลบแล้ว',editing.id);dGrp.close();await load()}catch(e){}
+}
+function openDetail(id){
+cur=id;const g=G(id),ls=logsOf(id);
+$('btnEdit').hidden=!isOrg();$('btnTask').hidden=!staff(g);
+const chips=a=>a.length?a.map(p=>`<span class="tag">${esc(p.name)}</span>`).join(''):'<span class="meta">-</span>';
+$('detBody').innerHTML=`<div class="dhead"><div><h2>${esc(g.name)}</h2><div class="meta">${esc(g.class)}</div></div><span class="pill blue">${esc(g.status)}</span></div>
+<p class="topic">${esc(g.topic)||'<span class="meta">ยังไม่ระบุหัวข้อวิจัย</span>'}</p>
+<div class="trackrow">${track(g)}<span class="pct">${stepsOf(g)}/${STEPS.length}</span></div>
+${stepChips(g,staff(g))}
+${NOTIF.filter(n=>n.gid===id).length?`<div class="galerts">${NOTIF.filter(n=>n.gid===id).map(n=>`<div class="galert sev-${n.sev}"><span class="ico">${ic(KIND[n.kind],18)}</span><span><b>${esc(n.title)}</b>${n.det?` <span class="meta">${esc(n.det)}</span>`:''}</span></div>`).join('')}</div>`:''}
+<div class="people"><div><div class="meta">สมาชิก</div>${plist(g.memberList,'นักเรียน')}</div>
+<div><div class="meta">ที่ปรึกษา</div>${plist(g.advisorList,'ที่ปรึกษา')}</div></div>
+<h3 class="sec">งานที่สั่ง<span class="count">${tasksOf(id).length}</span></h3>
+${taskHtml(g)}
+<h3 class="sec">ประวัติการเข้าพบ<span class="count">${ls.length}</span></h3>
+<div class="tl">${ls.length?ls.map(l=>`<div class="m"><b>${l.date}</b> <small>พบ ${esc(l.mentor)||'-'} · บันทึกโดย ${av(l.by,l.byName,20)} ${esc(l.byName)}</small>
+${isOrg()||l.by===D.me.username?`<button class="link" onclick="delLog('${l.id}')">ลบ</button>`:''}
+<div>${esc(l.discussed)}</div>
+${l.summary?`<div class="meta">สรุป: ${esc(l.summary)}</div>`:''}
+${l.nextTask?`<div class="meta">งานต่อไป: ${esc(l.nextTask)}</div>`:''}
+<div class="meta">${stepText(l)}${l.nextDate?' · นัดถัดไป '+l.nextDate:''}</div>
+${l.photoId?`<div class="ph" id="ph-${l.id}">กำลังโหลดรูป...</div>`:''}</div>`).join(''):'<div class="meta">ยังไม่มีบันทึก กด "อัปเดตความคืบหน้า" เพื่อเพิ่มครั้งแรก</div>'}</div>`;
+if(!dDet.open)dDet.showModal();
+if(scrollTo){const el=$('t-'+scrollTo);if(el)el.scrollIntoView({block:'center'});scrollTo=null}
+loadPhotos(ls.filter(l=>l.photoId),id);
+}
+async function loadPhotos(ls,gid){
+for(const l of ls){
+if(cur!==gid||!dDet.open)return;
+const el=$('ph-'+l.id);if(!el)continue;
+try{const d=await run('getPhoto',TOKEN,l.id);
+el.outerHTML=d?`<img src="${d}" alt="ภาพการเข้าพบ ${l.date}" onclick="this.classList.toggle('big')">`:'';
+}catch(e){el.textContent='โหลดรูปไม่สำเร็จ'}
+}
+}
+function taskHtml(g){
+const ts=tasksOf(g.id);
+if(!ts.length)return '<div class="meta">ยังไม่มีงานที่สั่ง'+(g.myRole==='student'?'':' กด "สั่งงาน" เพื่อมอบหมายงานให้กลุ่มนี้')+'</div>';
+return ts.map(t=>{const st=tStatus(t),ss=subsOf(t.id),open=openT.has(t.id),d=t.dueDate?dnum(t.dueDate):null;
+const mine=isOrg()||t.createdBy===D.me.username;
+const due=t.dueDate?'กำหนดส่ง '+t.dueDate+(!ss.length&&d!==null?(d<0?` (เกิน ${-d} วัน)`:d===0?' (ครบกำหนดวันนี้)':d<=3?` (อีก ${d} วัน)`:''):''):'ไม่กำหนดวันส่ง';
+return `<div class="task st-${st.c||'n'}" id="t-${t.id}"><div class="thead"><div><b>${esc(t.title)}</b>
+<div class="meta">${due} · สั่งโดย ${esc(t.byName)}</div></div>
+<span class="pill ${st.c}">${st.l}</span></div>
+${t.detail?`<div style="margin-top:6px">${esc(t.detail)}</div>`:''}
+<div class="btns">
+${g.myRole==='student'?`<button class="sm pri" onclick="newSub('${t.id}')">${ss.length?'ส่งใหม่':'ส่งงาน'}</button>`:''}
+<button class="sm" onclick="toggleT('${t.id}')">${open?'ซ่อน':'ดู'}งานที่ส่ง (${ss.length})</button>
+${staff(g)&&mine?`<button class="sm" onclick="editTask('${t.id}')">แก้ไข</button><button class="sm" onclick="delTask('${t.id}')">ลบงาน</button>`:''}</div>
+${open?(ss.length?ss.map(s=>`<div class="sub"><b>${s.at}</b> ${av(s.by,s.byName,20)} <span class="meta">${esc(s.byName)}</span>
+${s.note?`<div>${esc(s.note)}</div>`:''}
+${s.fileId?`<div class="btns">${canView(s.fileName)?`<button class="sm pri" onclick="openFile('${s.id}')">ดูไฟล์</button>`:''}<button class="sm" onclick="dl('${s.id}')">ดาวน์โหลด ${esc(s.fileName)}</button></div>`:''}
+${s.review?`<div><span class="pill ${s.review==='approved'?'green':'amber'}">${s.review==='approved'?'ตรวจแล้ว':'ให้แก้ไข'}</span> <span class="meta">โดย ${esc(s.reviewerName)}${s.comment?': '+esc(s.comment):''}</span></div>`:'<div><span class="pill blue">รอตรวจ</span></div>'}
+<div class="btns">${staff(g)?`<button class="sm" onclick="askRev('${s.id}')">ตรวจงาน</button>`:''}
+${staff(g)||s.by===D.me.username?`<button class="sm" onclick="delSub('${s.id}')">ลบ</button>`:''}</div></div>`).join(''):'<div class="sub meta">ยังไม่มีงานที่ส่ง</div>'):''}
+</div>`}).join('');
+}
+function toggleT(id){openT.has(id)?openT.delete(id):openT.add(id);openDetail(cur)}
+function backDet(d){d.close();if(cur)openDetail(cur)}
+let editTk=null;
+function newTask(){editTk=null;fillTask({title:'',detail:'',dueDate:''});
+$('tT').textContent='สั่งงาน';$('tGroups').hidden=false;
+$('tGbox').innerHTML=D.groups.filter(staff).map(g=>`<label class="ck"><input type="checkbox" name="tg" value="${g.id}" ${g.id===cur?'checked':''}> ${esc(g.name)} <span class="meta">${esc(g.class)}</span></label>`).join('');
+dDet.close();dTask.showModal()}
+function editTask(id){editTk=D.tasks.find(t=>t.id===id);fillTask(editTk);$('tT').textContent='แก้ไขงาน';$('tGroups').hidden=true;dDet.close();dTask.showModal()}
+function fillTask(t){$('tTitle').value=t.title;$('tDetail').value=t.detail||'';$('tDue').value=t.dueDate||''}
+async function saveTk(){
+if(!$('tTitle').value.trim())return toast('กรอกชื่องาน');
+const gi=[...document.querySelectorAll('input[name=tg]:checked')].map(x=>x.value);
+if(!editTk&&!gi.length)return toast('เลือกกลุ่มอย่างน้อย 1 กลุ่ม');
+try{await call('saveTask',editTk?'บันทึกแล้ว':'สั่งงานแล้ว',{id:editTk?.id,title:$('tTitle').value.trim(),detail:$('tDetail').value.trim(),dueDate:$('tDue').value,groupIds:gi});
+dTask.close();await load();openDetail(cur)}catch(e){}
+}
+async function delTask(id){if(!confirm('ลบงานนี้พร้อมงานที่ส่งทั้งหมด?'))return;
+try{await call('deleteTask','ลบแล้ว',id);await load();openDetail(cur)}catch(e){}}
+function newSub(id){subTask=D.tasks.find(t=>t.id===id);$('sT').textContent='ส่งงาน: '+subTask.title;$('sNote').value='';$('sFile').value='';dDet.close();dSub.showModal()}
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function saveSb(){
+const f=$('sFile').files[0];
+if(f&&f.size>5*1024*1024)return toast('ไฟล์ใหญ่เกิน 5 MB');
+const b=$('sSave');b.disabled=true;b.textContent='กำลังส่ง...';
+try{const data=f?await readFile(f):'';
+await call('saveSubmission','ส่งงานแล้ว',{taskId:subTask.id,note:$('sNote').value,file:data,fileName:f?f.name:''});
+openT.add(subTask.id);dSub.close();await load();openDetail(cur)}catch(e){}
+finally{b.disabled=false;b.textContent='ส่งงาน'}
+}
+function askRev(id){revId=id;const s=D.subs.find(x=>x.id===id);$('rComment').value=s.comment||'';dDet.close();dRev.showModal()}
+async function doRev(r){try{await call('reviewSubmission','บันทึกผลตรวจแล้ว',revId,r,$('rComment').value);dRev.close();await load();openDetail(cur)}catch(e){}}
+async function delSub(id){if(!confirm('ลบงานที่ส่งนี้?'))return;try{await call('deleteSubmission','ลบแล้ว',id);await load();openDetail(cur)}catch(e){}}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let vTok=0,vSub=null,vFile=null,vPdf=null,vZ=1,vReturn=true,pdfP=null;
+const extOf=n=>String(n||'').split('.').pop().toLowerCase();
+const canView=n=>['pdf','jpg','jpeg','png','gif'].includes(extOf(n));
+function loadPdfJs(){
+if(window.pdfjsLib)return Promise.resolve();
+return pdfP||(pdfP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';
+s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok()};
+s.onerror=()=>{pdfP=null;no(new Error('โหลดตัวแสดง PDF ไม่ได้'))};document.head.appendChild(s)}));
+}
+async function paintPdf(my){
+const box=$('vBody');box.innerHTML='';
+const cssW=Math.max(280,Math.min(box.clientWidth-24,900))*vZ,dpr=Math.min(window.devicePixelRatio||1,2);
+for(let i=1;i<=vPdf.numPages;i++){
+if(my!==vTok)return;
+const page=await vPdf.getPage(i),k=cssW/page.getViewport({scale:1}).width,vp=page.getViewport({scale:k*dpr});
+const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+c.style.width=Math.floor(vp.width/dpr)+'px';c.className='vpage';c.setAttribute('aria-label','หน้า '+i);
+box.appendChild(c);
+await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+}
+}
+function zoomPdf(d){if(!vPdf)return;vZ=Math.min(2.5,Math.max(.5,vZ+d));paintPdf(++vTok)}
+async function openFile(id){
+const s=D.subs.find(x=>x.id===id);if(!s)return;
+vSub=s;vFile=null;vPdf=null;vZ=1;const my=++vTok,isPdf=extOf(s.fileName)==='pdf';
+$('vName').textContent=s.fileName;$('vInfo').textContent=`${s.byName} · ${s.at}`;
+$('vBody').innerHTML='<div class="meta">กำลังโหลดไฟล์...</div>';
+$('vZoomBox').hidden=!isPdf;$('vFoot').hidden=!staff(G(s.groupId));$('vComment').value=s.comment||'';
+dDet.close();dView.showModal();
+try{
+const f=await api('getFile',id);if(my!==vTok)return;
+if(!f){$('vBody').innerHTML='<div class="meta">ไม่พบไฟล์</div>';return}
+vFile=f;
+if(isPdf){
+await loadPdfJs();
+const bin=atob(f.data.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+let pdf;const get=()=>pdfjsLib.getDocument({data:u8.slice()}).promise;
+try{pdf=await get()}catch(e1){try{const w=await(await fetch(PDFJS+'pdf.worker.min.js')).blob();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(w);pdf=await get()}catch(e2){throw e1}}
+if(my!==vTok)return;
+vPdf=pdf;$('vInfo').textContent+=` · ${pdf.numPages} หน้า`;await paintPdf(my);
+}else $('vBody').innerHTML=`<img class="vimg" alt="${esc(s.fileName)}" src="${f.data}">`;
+}catch(e){if(my===vTok){let l='';try{if(isPdf&&vFile){const b=atob(vFile.data.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);l=`<a href="${URL.createObjectURL(new Blob([a],{type:'application/pdf'}))}" target="_blank" rel="noopener" style="padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink)">เปิดไฟล์ในแท็บใหม่</a>`}}catch(_){}
+$('vBody').innerHTML=`<div class="meta">แสดงตัวอย่างไม่ได้ (${esc(clean(e))}) ลองเปิดในแท็บใหม่หรือกดดาวน์โหลด</div>${l}`}}
+}
+function vDl(){if(!vFile)return toast('ไฟล์ยังโหลดไม่เสร็จ');
+const a=document.createElement('a');a.href=vFile.data;a.download=vFile.name;document.body.appendChild(a);a.click();a.remove()}
+async function vRev(r){
+try{await call('reviewSubmission','บันทึกผลตรวจแล้ว',vSub.id,r,$('vComment').value);
+vReturn=false;dView.close();await load();vReturn=true;openDetail(cur)}catch(e){}
+}
+dView.addEventListener('close',()=>{vTok++;vPdf=null;$('vBody').innerHTML='';if(vReturn&&cur&&!$('app').hidden)openDetail(cur)});
+async function dl(id){
+try{const f=await api('getFile',id);if(!f)return;
+const a=document.createElement('a');a.href=f.data;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+}
+function editLog(){
+const g=G(cur);
+if(staff(g)){
+$('lStepsL').textContent='ขั้นตอนที่ทำเสร็จแล้ว';$('lSteps').className='box';$('lStepsHint').hidden=false;
+$('lSteps').innerHTML=STEPS.map((x,i)=>`<label class="ck"><input type="checkbox" name="stp" value="${i}" ${i<stepsOf(g)?'checked':''} onchange="stepChg(this)"> ${i+1}. ${esc(x)}</label>`).join('');
+}else{
+$('lStepsL').textContent='ความคืบหน้าปัจจุบัน';$('lSteps').className='';$('lStepsHint').hidden=true;
+$('lSteps').innerHTML=stepChips(g)+'<div class="hint">ครูที่ปรึกษาหรือครูผู้สอนเป็นผู้ติ๊กว่าขั้นตอนใดเสร็จแล้ว</div>';
+}
+const mn=g.advisorList.map(a=>a.name),mo=mn.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`);
+if(mn.length>1)mo.push(`<option value="__all">${esc(mn.join(', '))} (ทุกคน)</option>`);
+mo.push('<option value="__other">อื่นๆ (ระบุเอง)</option>');
+$('lMentorSel').innerHTML=mo.join('');$('lMentorSel').value=mn.length?mn[0]:'__other';
+['lDisc','lSum','lTask','lNext','lPhoto'].forEach(i=>$(i).value='');
+$('lDate').value=today();mentorSel(false);
+photoData='';$('lPv').hidden=true;
+dDet.close();dLog.showModal();
+}
+/* เลือกที่ปรึกษาจากรายการ (หรือพิมพ์ชื่อเองถ้าเลือก "อื่นๆ") */
+function mentorSel(focus){
+const s=$('lMentorSel').value,g=G(cur),i=$('lMentor');
+if(s==='__other'){i.hidden=false;i.value='';if(focus)i.focus()}
+else{i.hidden=true;i.value=s==='__all'?g.advisorList.map(a=>a.name).join(', '):s}
+}
+function stepChg(el){const all=[...document.querySelectorAll('input[name=stp]')],i=+el.value;
+all.forEach((c,j)=>{if(el.checked&&j<i)c.checked=true;if(!el.checked&&j>i)c.checked=false})}
+function shrink(file){return new Promise((ok,no)=>{
+const r=new FileReader();r.onerror=no;
+r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('อ่านไฟล์รูปไม่ได้'));
+im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ok(c.toDataURL('image/jpeg',.8))};im.src=r.result};
+r.readAsDataURL(file)})}
+$('lPhoto').addEventListener('change',async e=>{
+const f=e.target.files[0];if(!f){photoData='';$('lPv').hidden=true;return}
+try{photoData=await shrink(f);$('lPv').src=photoData;$('lPv').hidden=false}
+catch(err){photoData='';toast(clean(err))}
+});
+async function saveLg(){
+if(!$('lDate').value||!$('lDisc').value.trim())return toast('กรอกวันที่และเรื่องที่ปรึกษา');
+const b=$('lSave');b.disabled=true;b.textContent='กำลังบันทึก...';
+try{
+await call('saveLog','บันทึกแล้ว',{groupId:cur,date:$('lDate').value,mentor:$('lMentor').value.trim(),discussed:$('lDisc').value.trim(),
+summary:$('lSum').value.trim(),nextTask:$('lTask').value.trim(),nextDate:$('lNext').value,
+progress:staff(G(cur))?document.querySelectorAll('input[name=stp]:checked').length:undefined,photo:photoData});
+dLog.close();await load();openDetail(cur);
+}catch(e){}finally{b.disabled=false;b.textContent='บันทึก'}
+}
+async function delLog(id){
+if(!confirm('ลบบันทึกการเข้าพบนี้พร้อมรูป?'))return;
+try{await call('deleteLog','ลบแล้ว',id);await load();openDetail(cur)}catch(e){}
+}
+const curTheme=()=>document.documentElement.dataset.theme||'light';
+function paintTheme(){const d=curTheme()==='dark',l=d?'สลับเป็นโหมดสว่าง':'สลับเป็นโหมดมืด';
+document.querySelectorAll('.theme-btn').forEach(b=>{b.innerHTML=ic(d?'sun':'moon',18);b.setAttribute('aria-label',l);b.title=l})}
+function toggleTheme(){const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('rt-theme',n)}catch(e){}paintTheme()}
+function toggleMenu(f){const m=$('userMenu'),o=f===undefined?m.hidden:f;m.hidden=!o;$('userBtn').setAttribute('aria-expanded',o)}
+document.addEventListener('click',e=>{if(!e.target.closest('.usermenu'))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+dNotif.addEventListener('click',e=>{if(e.target===dNotif)dNotif.close()});
+const anyOpen=()=>!!document.querySelector('dialog[open]');
+/* รีเฟรชข้อมูลทั้งระบบ แล้วอัปเดตหน้าที่เปิดอยู่ (รายการกลุ่ม หน้ากลุ่ม แจ้งเตือน รายชื่อผู้ใช้) โดยคงตำแหน่งเลื่อนไว้ */
+let rvBusy=false;
+async function refreshView(){
+if(rvBusy||$('app').hidden)return;rvBusy=true;
+const bs=[...document.querySelectorAll('.rbtn')];bs.forEach(b=>b.classList.add('spin'));
+const scr=dDet.open?dDet.scrollTop:0;
+try{
+await load();
+if(dNotif.open)renderNotif();
+if(dUsers.open)renderUsers();
+if(dDet.open&&cur){
+if(G(cur)){openDetail(cur);dDet.scrollTop=scr}
+else{dDet.close();toast('กลุ่มนี้ถูกลบหรือคุณไม่มีสิทธิ์เห็นแล้ว');return}
+}
+toast('อัปเดตข้อมูลแล้ว');
+}catch(e){}finally{bs.forEach(b=>b.classList.remove('spin'));rvBusy=false}
+}
+async function refresh(manual){
+if($('app').hidden)return;if(!manual&&(document.hidden||anyOpen()))return;
+const b=$('btnRefresh');b.classList.add('spin');
+try{await load();if(manual)toast('อัปเดตข้อมูลแล้ว')}catch(e){}finally{b.classList.remove('spin')}
+}
+setInterval(()=>{if(Date.now()-lastLoad>120000)refresh(false)},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lastLoad&&Date.now()-lastLoad>60000)refresh(false)});
+function initUI(){
+document.querySelectorAll('.ricon').forEach(el=>el.innerHTML=ic('refresh',18));$('icBell').innerHTML=ic('bell');$('icClose').innerHTML=ic('x');$('icClose2').innerHTML=ic('x');paintTheme();
+const mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+if(mq&&mq.addEventListener)mq.addEventListener('change',e=>{let s=null;try{s=localStorage.getItem('rt-theme')}catch(_){}
+if(!s){document.documentElement.dataset.theme=e.matches?'dark':'light';paintTheme()}});
+}
+/* ถ้าเปิดระบบไม่สำเร็จ ให้แสดงหน้าเข้าสู่ระบบพร้อมข้อความผิดพลาด ไม่ปล่อยให้เป็นหน้าว่าง */
+function bootFail(msg){
+if($('app').hidden&&$('login').hidden&&!dPw.open){
+$('boot').hidden=true;$('login').hidden=false;
+$('lErr').textContent='เปิดระบบไม่สำเร็จ: '+msg+' (ลองรีเฟรชหน้า หรือเข้าสู่ระบบใหม่)';
+}
+}
+window.addEventListener('error',e=>bootFail(e.message||'เกิดข้อผิดพลาด'));
+window.addEventListener('unhandledrejection',e=>bootFail(clean(e.reason)));
+try{initUI()}catch(e){}
+if(HOSTED){
+const add=(tag,attrs)=>{const el=document.createElement(tag);Object.keys(attrs).forEach(k=>el.setAttribute(k,attrs[k]));document.head.appendChild(el)};
+add('link',{rel:'manifest',href:'manifest.webmanifest'});add('meta',{name:'theme-color',content:'#2347D9'});add('link',{rel:'apple-touch-icon',href:'icon-192.png'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+if(TOKEN)load().catch(e=>{if($('app').hidden&&$('login').hidden&&!dPw.open){saveTok('');bootFail(clean(e))}});else toLogin('');
+</script>
 </body>
 </html>
